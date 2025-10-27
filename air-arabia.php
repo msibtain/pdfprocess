@@ -6,42 +6,77 @@ use setasign\Fpdi\Fpdi;
 $pdf_file = $_FILES['pdf_file']['name'];
 $pdf_file_tmp = $_FILES['pdf_file']['tmp_name'];
 
-$texts_to_remove = [
-    "UNKNOWNTEXT",
-];
+$customer_name = isset($_POST['customer_name']) ? $_POST['customer_name'] : 'Unknown';
+$output_file = 'uploads/' . time() . '_' . $customer_name . '.pdf';
 
-$output_file = processTextRemoval($texts_to_remove, $pdf_file, $pdf_file_tmp, $_POST['customer_name'] ?? '');
+// Path to Python script
+$script_path = __DIR__ . '/process_air_arabia.py';
 
-if ($output_file != false) {
-    $pdf = new Fpdi();
-    $pdf->setSourceFile($output_file);
-    $pageCount = $pdf->setSourceFile($output_file);
-    // for ($i = 1; $i <= $pageCount; $i++) 
-    // We need only first page for Emirates PDF;
-    for ($i = 1; $i <= 1; $i++) {
-        $tpl = $pdf->importPage($i);
-        $pdf->AddPage();
-        $pdf->useTemplate($tpl);
+// Detect OS and find Python
+$is_windows = (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN');
 
-        if ($i == 1) {
-            # remove Issued by date etc info
-            $pdf->SetFillColor(255, 255, 255);
-            $pdf->Rect(103, 35, 57, 14, 'F');
+$possible_python_paths = [];
+if ($is_windows) {
+    $possible_python_paths = [
+        'C:\\Users\\Lenovo\\AppData\\Local\\Programs\\Python\\Python314\\python.exe',
+        'python',
+    ];
+} else {
+    $possible_python_paths = [
+        __DIR__ . '/venv/bin/python3',
+        '/usr/bin/python3',
+        'python3',
+        'python',
+    ];
+}
 
-            # Add Date text;
-            $pdf->SetFont('Arial', '', 6);
-            $pdf->SetTextColor(109, 109, 109);
-            $pdf->Text(104, 37, "Date");
-            $pdf->Text(104, 40, date("dMY"));
+$python_path = null;
+foreach ($possible_python_paths as $path) {
+    $is_full_path = ($is_windows && preg_match('/^[A-Z]:\\\\/i', $path)) ||
+        (!$is_windows && $path[0] == '/');
 
-            # remove footer text;
-            $pdf->SetFillColor(255, 255, 255);
-            $pdf->Rect(5, 270, 200, 12, 'F');
-        }
-
+    if ($is_full_path && file_exists($path)) {
+        $python_path = $path;
+        break;
     }
 
-    $pdf->Output($output_file, 'F');
+    if ($is_windows) {
+        $check = shell_exec("where " . escapeshellarg($path) . " 2>nul");
+    } else {
+        $check = shell_exec("which " . escapeshellarg($path) . " 2>/dev/null");
+    }
+
+    if (!empty($check)) {
+        $python_path = trim(explode("\n", $check)[0]);
+        break;
+    }
+}
+
+if (!$python_path) {
+    $python_path = $is_windows ? 'python' : 'python3';
+}
+
+// Build command to call Python script
+if ($is_windows) {
+    $cmd = '"' . $python_path . '" "' . $script_path . '" "' . $pdf_file_tmp . '" "' . $output_file . '"';
+} else {
+    $cmd = escapeshellarg($python_path) . " " .
+           escapeshellarg($script_path) . " " .
+           escapeshellarg($pdf_file_tmp) . " " .
+           escapeshellarg($output_file);
+}
+
+// Execute the Python script
+exec($cmd . ' 2>&1', $output, $return_code);
+
+// Parse JSON output from Python script
+$json_output = implode("\n", $output);
+$result = json_decode($json_output, true);
+
+if ($return_code == 0 && $result && $result['success']) {
+    echo "<div class='alert alert-success'>";
+    echo "<h4><i class='fa fa-check-circle'></i> PDF Processed Successfully!</h4>";
+    echo "</div>";
 
     echo "<a href='$output_file' class='btn btn-primary btn-lg' download><i class='fa fa-download'></i> Download Cleaned PDF</a> ";
     echo "<a href='index.php' class='btn btn-default'>Process Another File</a>";
@@ -50,9 +85,10 @@ if ($output_file != false) {
     echo "<div class='container-fluid'>";
     echo "<div class='alert alert-danger'>";
     echo "<h4>Error: Failed to process PDF</h4>";
-    echo "<p>" . htmlspecialchars($result['message']) . "</p>";
+    if ($result && isset($result['message'])) {
+        echo "<p>" . htmlspecialchars($result['message']) . "</p>";
+    }
     echo "</div>";
     echo "<a href='index.php' class='btn btn-default'>Try Again</a>";
     echo "</div>";
 }
-
