@@ -74,6 +74,39 @@ $json_output = implode("\n", $output);
 $result = json_decode($json_output, true);
 
 if ($return_code == 0 && $result && $result['success']) {
+
+    $pdf = new Fpdi();
+    $pdf->setSourceFile($output_file);
+    $pageCount = $pdf->setSourceFile($output_file);
+
+    for ($i = 1; $i <= 1; $i++) {
+        $tpl = $pdf->importPage($i);
+        $pdf->AddPage();
+        $pdf->useTemplate($tpl);
+
+        if ($i == 1) {
+            # remove Telephone and Fax info
+            $pdf->SetFillColor(255, 255, 255);
+            $pdf->Rect(133, 15, 57, 10, 'F');
+
+            # remove Date of Issue
+            $pdf->SetFillColor(255, 255, 255);
+            $pdf->Rect(105, 54.3, 85, 8, 'F');
+
+            # remove Fare Details section
+            $pdf->SetFillColor(255, 255, 255);
+            $pdf->Rect(93.5, 65, 105, 20, 'F');
+
+            # remove TOTAL IN AED
+            $pdf->SetFillColor(255, 255, 255);
+            $pdf->Rect(76, 75, 50, 10, 'F');
+        }
+
+    }
+
+    $pdf->Output($output_file, 'F');
+
+
     echo "<div class='alert alert-success'>";
     echo "<h4><i class='fa fa-check-circle'></i> PDF Processed Successfully!</h4>";
     echo "</div>";
