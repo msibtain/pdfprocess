@@ -12,49 +12,7 @@ $output_file = 'uploads/' . time() . '_' . $customer_name . '.pdf';
 // Path to Python script
 $script_path = __DIR__ . '/process_air_arabia.py';
 
-// Detect OS and find Python
-$is_windows = (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN');
-
-$possible_python_paths = [];
-if ($is_windows) {
-    $possible_python_paths = [
-        'C:\\Users\\Lenovo\\AppData\\Local\\Programs\\Python\\Python314\\python.exe',
-        'python',
-    ];
-} else {
-    $possible_python_paths = [
-        __DIR__ . '/venv/bin/python3',
-        '/usr/bin/python3',
-        'python3',
-        'python',
-    ];
-}
-
-$python_path = null;
-foreach ($possible_python_paths as $path) {
-    $is_full_path = ($is_windows && preg_match('/^[A-Z]:\\\\/i', $path)) ||
-        (!$is_windows && $path[0] == '/');
-
-    if ($is_full_path && file_exists($path)) {
-        $python_path = $path;
-        break;
-    }
-
-    if ($is_windows) {
-        $check = shell_exec("where " . escapeshellarg($path) . " 2>nul");
-    } else {
-        $check = shell_exec("which " . escapeshellarg($path) . " 2>/dev/null");
-    }
-
-    if (!empty($check)) {
-        $python_path = trim(explode("\n", $check)[0]);
-        break;
-    }
-}
-
-if (!$python_path) {
-    $python_path = $is_windows ? 'python' : 'python3';
-}
+$python_path = getPythonPath();
 
 // Build command to call Python script
 if ($is_windows) {

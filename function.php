@@ -195,3 +195,81 @@ function processTextRemoval($texts_to_remove, $pdf_file, $pdf_file_tmp, $custome
     return false;
 
 }
+
+function getPythonPath()
+{
+
+    // Detect OS
+    $is_windows = (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN');
+
+    // Try to find Python in common locations
+    $possible_python_paths = [];
+
+    if ($is_windows) {
+        // Windows paths
+        $possible_python_paths = [
+            'C:\\Users\\Lenovo\\AppData\\Local\\Programs\\Python\\Python314\\python.exe',
+            'C:\\Users\\Lenovo\\AppData\\Local\\Microsoft\\WindowsApps\\python.exe',
+            'C:\\Python314\\python.exe',
+            'C:\\Python313\\python.exe',
+            'C:\\Python312\\python.exe',
+            'C:\\Python311\\python.exe',
+            'C:\\Python310\\python.exe',
+            'python',  // Try from PATH
+        ];
+    } else {
+        // Unix/Linux/Mac paths
+        $possible_python_paths = [
+            __DIR__ . '/venv/bin/python3',  // Local virtual environment
+            '/usr/bin/python3',              // Common Linux location
+            '/usr/local/bin/python3',        // Alternative Linux location
+            '/usr/bin/python',               // Older Python installations
+            '/opt/python/bin/python3',       // Some hosting providers
+            'python3',                       // System PATH
+            'python',                        // Fallback
+        ];
+    }
+
+    $python_path = null;
+    foreach ($possible_python_paths as $path) {
+        // Check if it's a full path (Windows: C:\... or Unix: /...)
+        $is_full_path = ($is_windows && preg_match('/^[A-Z]:\\\\/i', $path)) ||
+        (!$is_windows && $path[0] == '/');
+
+        if ($is_full_path && file_exists($path)) {
+            $python_path = $path;
+            break;
+        }
+
+        // Try to find in system PATH
+        if ($is_windows) {
+            $check = shell_exec("where " . escapeshellarg($path) . " 2>nul");
+        } else {
+            $check = shell_exec("which " . escapeshellarg($path) . " 2>/dev/null");
+        }
+
+        if (!empty($check)) {
+            $python_path = trim(explode("\n", $check)[0]); // Get first line on Windows
+            break;
+        }
+    }
+
+    // If no Python found, try to get it from shell
+    if (!$python_path) {
+        if ($is_windows) {
+            $python_path = trim(shell_exec("where python 2>nul"));
+            if (!empty($python_path)) {
+                $python_path = trim(explode("\n", $python_path)[0]);
+            }
+        } else {
+            $python_path = trim(shell_exec("which python3 2>/dev/null || which python 2>/dev/null"));
+        }
+    }
+
+    // Final fallback
+    if (!$python_path) {
+        $python_path = $is_windows ? 'python' : 'python3';
+    }
+
+    return $python_path;
+}

@@ -21,29 +21,12 @@
                 include('function.php');
                 require_once('lib/fpdi/vendor/autoload.php');
 
-                # Top Travel Trip PDF processing;
-                if (isset($_FILES['pdf_file']) && $_FILES['pdf_file']['error'] == 0 && isset($_POST['pdf_type']) && $_POST['pdf_type'] == '1') {
-                    include('top-travel-trip.php');
-                }
-
-                # My Trip PDF processing;
-                if (isset($_FILES['pdf_file']) && $_FILES['pdf_file']['error'] == 0 && isset($_POST['pdf_type']) && $_POST['pdf_type'] == '2') {
-                    include('my-trip.php');
-                }
-
-                # Your Trip PDF processing;
-                if (isset($_FILES['pdf_file']) && $_FILES['pdf_file']['error'] == 0 && isset($_POST['pdf_type']) && $_POST['pdf_type'] == '3') {
-                    include('your-trip.php');
-                }
-
-                # Emirates PDF processing;
-                if (isset($_FILES['pdf_file']) && $_FILES['pdf_file']['error'] == 0 && isset($_POST['pdf_type']) && $_POST['pdf_type'] == '4') {
-                    include('emirates.php');
-                }
-
-                # Air Arabic PDF processing;
-                if (isset($_FILES['pdf_file']) && $_FILES['pdf_file']['error'] == 0 && isset($_POST['pdf_type']) && $_POST['pdf_type'] == '5') {
-                    include('air-arabia.php');
+                if (
+                        isset($_FILES['pdf_file']) && 
+                        $_FILES['pdf_file']['error'] == 0 && 
+                        isset($_POST['pdf_type']) 
+                ) {
+                    include( $_POST['pdf_type'] );
                 }
 
                 ?>

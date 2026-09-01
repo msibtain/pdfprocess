@@ -26,7 +26,7 @@ if ($output_file != false) {
         if ($i == 1) {
             # remove Issued by date etc info
             $pdf->SetFillColor(255, 255, 255);
-            $pdf->Rect(103, 35, 57, 14, 'F');
+            $pdf->Rect(103, 35, 80, 12, 'F');
 
             # Add Date text;
             $pdf->SetFont('Arial', '', 6);

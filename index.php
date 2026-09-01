@@ -37,11 +37,15 @@
                         <div class="form-group mb-3">
                             <label for="texts_to_remove">PDF Type</label>
                             <select class="form-select" id="pdf_type" name="pdf_type">
-                                <option value="1">Top Travel Trip</option>
-                                <option value="2">My Trip</option>
-                                <option value="3">Your Trip</option>
-                                <option value="4">Emirates</option>
-                                <option value="5">Air Arabia</option>
+                                <option value="top-travel-trip.php">Top Travel Trip</option>
+                                <option value="my-trip.php">My Trip</option>
+                                <option value="your-trip.php">Your Trip</option>
+                                <option value="emirates.php">Emirates</option>
+                                <option value="air-arabia.php">Air Arabia</option>
+                                <option value="indigo.php">IndiGo</option>
+                                <option value="spicejet.php">Spicejet</option>
+                                <option value="air-india-express.php">Air India Express</option>
+                                <option value="air-india.php">Air India</option>
                             </select>
                         </div>
 

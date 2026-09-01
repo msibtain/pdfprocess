@@ -9,12 +9,47 @@ $pdf_file_tmp = $_FILES['pdf_file']['tmp_name'];
 
 // Text strings to remove (can be multiple)
 $texts_to_remove = [
-    "toptraveltrip.com",
+    // "toptraveltrip.com",
     "Top Travel Trip Email",
     "https://www.toptraveltrip.com/flight/viewETicket"
 ];
 
 $output_file = processTextRemoval($texts_to_remove, $pdf_file, $pdf_file_tmp, $_POST['customer_name'] ?? '');
+
+$python_path = getPythonPath();
+
+
+// Remove any line beginning with a specific prefix (e.g., "Copyrights")
+// if (!empty($output_file)) {
+//     $line_prefix = 'Copyrights';
+//     $script_path = __DIR__ . '/replace_text_in_pdf.py';
+//     $cmd = escapeshellarg($python_path) . ' ' .
+//         escapeshellarg($script_path) . ' ' .
+//         escapeshellarg($output_file) . ' ' .
+//         escapeshellarg($output_file) . ' ' .
+//         '--remove-line-prefix ' . escapeshellarg($line_prefix) . ' --debug';
+
+//     $py_output = [];
+//     $py_rc = 0;
+//     exec($cmd . ' 2>&1', $py_output, $py_rc);
+//     $py_json = implode("\n", $py_output);
+//     $py_result = json_decode($py_json, true);
+
+//     if (!($py_rc === 0 && $py_result && !empty($py_result['success']))) {
+//         echo "<div class='alert alert-warning'>";
+//         echo "<strong>Warning:</strong> Line removal failed or returned no success flag.";
+//         echo "<details><summary>Details</summary><pre>" . htmlspecialchars($py_json) . "</pre></details>";
+//         echo "</div>";
+//     }
+// }
+
+
+$script_path = __DIR__ . '/process_top_travel_trip.py';
+
+$cmd = escapeshellarg($python_path) . ' ' .
+	escapeshellarg($script_path) . ' ' .
+	escapeshellarg(__DIR__ . '/' . $output_file) . ' ' .
+	escapeshellarg(__DIR__ . '/' . $output_file);
 
 if ($output_file != false) {
     # using Fpdi to clean more texts;
